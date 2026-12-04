@@ -89,16 +89,23 @@ WITH monthly AS (
     WHERE BILLING_PERIOD IN ('{TARGET_MONTH}', '{PREV_MONTH}')
     GROUP BY month, service
     HAVING cost >= 5
+),
+compared AS (
+    SELECT
+        month,
+        service,
+        cost,
+        LAG(cost) OVER (PARTITION BY service ORDER BY month) AS prev_cost
+    FROM monthly
 )
 SELECT
     service,
     ROUND(cost, 2) AS current_cost,
-    ROUND(LAG(cost) OVER (PARTITION BY service ORDER BY month), 2) AS prev_cost,
-    ROUND((cost - LAG(cost) OVER (PARTITION BY service ORDER BY month))
-          / NULLIF(LAG(cost) OVER (PARTITION BY service ORDER BY month), 0) * 100, 1) AS pct_change
-FROM monthly
-WHERE month = (SELECT MAX(BILLING_PERIOD) FROM cur_usage)
-HAVING pct_change >= 50
+    ROUND(prev_cost, 2) AS prev_cost,
+    ROUND((cost - prev_cost) / NULLIF(prev_cost, 0) * 100, 1) AS pct_change
+FROM compared
+WHERE month = '{TARGET_MONTH}'
+    AND (cost - prev_cost) / NULLIF(prev_cost, 0) * 100 >= 50
 ORDER BY pct_change DESC;
 
 -- Query 11: Daily cost trend by service (current + previous month, top services only)
