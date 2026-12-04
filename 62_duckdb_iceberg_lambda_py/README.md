@@ -2,7 +2,7 @@
 
 ## 概要
 
-このプロジェクトは、AWS Lambda と DuckDB 1.4.2 の Iceberg 拡張を使用して、S3 の CSV データを Iceberg テーブルに効率的にコピーするソリューションです。
+このプロジェクトは、AWS Lambda と DuckDB 2.0.1 の Iceberg 拡張を使用して、S3 の CSV データを Iceberg テーブルに効率的にコピーするソリューションです。
 
 重要: デプロイ前に `cdk/lib/parameter.ts` の `projectName` を変更してください。この値は S3 バケット名、IAM ロール名、データベース名などのプレフィックスとして使用されます。
 
@@ -10,7 +10,7 @@
 
 ```txt
 Lambda Function（手動実行）
-  └─ DuckDB 1.4.2 + Iceberg 拡張（Lambda Layer）
+  └─ DuckDB 2.0.1 + Iceberg 拡張（Lambda Layer）
      ├─ S3 から CSV 読み取り
      ├─ AWS Glue カタログに接続
      ├─ 既存データを delete（重複防止）
@@ -27,7 +27,7 @@ Lambda Function（手動実行）
 
 ## 実装方法
 
-このプロジェクトでは DuckDB 1.4.2 の Iceberg 拡張を使用します。
+このプロジェクトでは DuckDB 2.0.1 の Iceberg 拡張を使用します。
 
 ファイル: `resources/lambda/iceberg_copy.py`
 
@@ -59,7 +59,7 @@ Lambda Function（手動実行）
 │   │   ├── sample_data_2025-11-19.csv  # 2025-11-19 サンプルデータ
 │   │   └── sample_data_2025-11-20.csv  # 2025-11-20 サンプルデータ
 │   └── lambda/
-│       └── iceberg_copy.py     # Lambda 関数（DuckDB 1.4.2 Iceberg 拡張版）
+│       └── iceberg_copy.py     # Lambda 関数（DuckDB 2.0.1 Iceberg 拡張版）
 ├── sql/
 │   └── create_iceberg_tables.sql # Database + Iceberg テーブル作成 DDL
 └── README.md
