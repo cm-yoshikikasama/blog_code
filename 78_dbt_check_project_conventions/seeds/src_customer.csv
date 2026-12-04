@@ -1,0 +1,4 @@
+c_custkey,c_name,c_mktsegment
+1,Customer#000000001,BUILDING
+2,Customer#000000002,AUTOMOBILE
+3,Customer#000000003,AUTOMOBILE

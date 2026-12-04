@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: stg_tpch__customer
+    description: 顧客
+    columns:
+      - name: customer_id
+        description: 顧客ID
+        data_tests: [unique, not_null]
+  - name: stg_tpch__orders
+    description: 注文
+    columns:
+      - name: order_id
+        description: 注文ID
+        data_tests: [unique, not_null]

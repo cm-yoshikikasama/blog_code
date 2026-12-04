@@ -1,0 +1,9 @@
+version: 2
+
+models:
+  - name: int_orders_with_customer
+    description: 注文に顧客の属性を結合したもの
+    columns:
+      - name: order_id
+        description: 注文ID
+        data_tests: [unique, not_null]

@@ -1,0 +1,9 @@
+version: 2
+
+models:
+  - name: fct_sales_by_segment
+    description: 顧客の市場セグメントごとの注文数と売上
+    columns:
+      - name: customer_mktsegment
+        description: 市場セグメント
+        data_tests: [unique, not_null]

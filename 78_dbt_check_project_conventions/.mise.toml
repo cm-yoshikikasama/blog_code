@@ -1,0 +1,6 @@
+[env]
+DBT_VERSION = "2.0.0"
+DBT_PROFILES_DIR = "{{config_root}}"
+
+[tasks.install-dbt]
+run = "curl -fsSL https://public.cdn.getdbt.com/fs/install/install.sh | sh -s -- --update --version ${DBT_VERSION}"

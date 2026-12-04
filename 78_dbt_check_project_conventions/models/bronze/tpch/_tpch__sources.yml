@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: tpch
+    description: TPCH のサンプルデータ。seeds/ の CSV から dbt seed で作る
+    database: "{{ target.database }}"
+    schema: tpch
+    tables:
+      - name: src_customer
+        description: 顧客
+      - name: src_orders
+        description: 注文

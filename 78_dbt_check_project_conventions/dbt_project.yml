@@ -1,0 +1,26 @@
+name: medallion
+profile: medallion
+
+clean-targets:
+  - target
+
+flags:
+  send_anonymous_usage_stats: false
+
+# dbt check が参照するメタデータのスキーマの版
+info_schema:
+  version: 1
+
+models:
+  medallion:
+    silver:
+      staging:
+        +materialized: view
+        +schema: staging
+      intermediate:
+        +materialized: view
+        +schema: intermediate
+    gold:
+      marts:
+        +materialized: table
+        +schema: marts

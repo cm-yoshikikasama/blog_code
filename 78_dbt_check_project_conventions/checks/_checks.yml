@@ -1,0 +1,13 @@
+version: 2
+
+checks:
+  - name: model_naming_conventions
+    description: "staging は stg_<source>__<entity>、intermediate は int_、marts は fct_ か dim_ で始まらないモデルを検出する"
+  - name: staging_depends_only_on_sources
+    description: "ほかのモデルを ref している staging のモデルを検出する"
+    config:
+      selection_filter_on: child_unique_id
+  - name: models_have_primary_key
+    description: "主キーのテスト（同じ列の unique と not_null、または unique_combination_of_columns）がないモデルを検出する"
+  - name: resources_have_descriptions
+    description: "description がないモデル・source・source テーブルを検出する"
