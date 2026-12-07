@@ -6,26 +6,26 @@ The models follow a medallion layout (bronze sources, silver staging and interme
 
 ## Layout
 
-| Path | Purpose |
-| --- | --- |
-| `checks/` | One check per convention (4 checks) and their descriptions in `_checks.yml` |
-| `models/bronze/tpch/` | Source definitions |
-| `models/silver/staging/tpch/` | Staging models |
-| `models/silver/intermediate/` | Intermediate model |
-| `models/gold/marts/` | Mart model |
-| `seeds/` | CSV files that `dbt seed` loads as the source tables |
-| `setup/` | SQL that creates and drops the `CM_KASAMA_DBT_CHECK_SAMPLE` database |
-| `profiles.yml` | `ci` target (DuckDB, default) for `dbt check`, `sf` target for dbt Projects on Snowflake |
-| `.mise.toml` | Pins the dbt version (2.0.0) |
+| Path                          | Purpose                                                                                                                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `checks/`                     | One check per convention (4 checks) and their descriptions in `_checks.yml`                                                                                   |
+| `models/bronze/tpch/`         | Source definitions                                                                                                                                            |
+| `models/silver/staging/tpch/` | Staging models                                                                                                                                                |
+| `models/silver/intermediate/` | Intermediate model                                                                                                                                            |
+| `models/gold/marts/`          | Mart model                                                                                                                                                    |
+| `seeds/`                      | CSV files that `dbt seed` loads as the source tables                                                                                                          |
+| `setup/`                      | SQL that creates and drops the `CM_KASAMA_DBT_CHECK_SAMPLE` database                                                                                          |
+| `profiles.yml`                | `sf` target for dbt Projects on Snowflake. `account` and `user` are dummy values: dbt requires them at startup, and `dbt check` does not connect to Snowflake |
+| `.mise.toml`                  | Pins the dbt version (2.0.0)                                                                                                                                  |
 
 ## Checks
 
-| Check | Convention |
-| --- | --- |
-| `model_naming_conventions` | Staging models are `stg_<source>__<entity>`, intermediate models start with `int_`, marts start with `fct_` or `dim_` |
-| `staging_depends_only_on_sources` | Staging models refer only to sources |
-| `models_have_primary_key` | Every model has a primary key test (`unique` and `not_null` on one column, or `unique_combination_of_columns`) |
-| `resources_have_descriptions` | Models, sources and source tables have a description |
+| Check                             | Convention                                                                                                            |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `model_naming_conventions`        | Staging models are `stg_<source>__<entity>`, intermediate models start with `int_`, marts start with `fct_` or `dim_` |
+| `staging_depends_only_on_sources` | Staging models refer only to sources                                                                                  |
+| `models_have_primary_key`         | Every model has a primary key test (`unique` and `not_null` on one column, or `unique_combination_of_columns`)        |
+| `resources_have_descriptions`     | Models, sources and source tables have a description                                                                  |
 
 ## Steps
 
@@ -49,7 +49,3 @@ snow dbt deploy CM_KASAMA_DBT_CHECK_SAMPLE.PUBLIC.MEDALLION --source . --default
 3. Run the rest of `setup/setup.sql`. `seed` loads the CSV files in `seeds/` as the source tables, and `build` runs the checks before it builds the models. The models read the seed tables with `source()`, so `build` does not load them first.
 
 `setup/teardown.sql` drops the database.
-
-## Notes
-
-- `models_have_primary_key` reads the tests in `data_tests`, not the `primary_key` column of `models`. dbt fills `primary_key` from the `unique_key` config as well as from the tests, so a model with only `unique_key` would pass a check on that column.

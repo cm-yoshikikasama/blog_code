@@ -1,14 +1,12 @@
 medallion:
-  target: ci
+  target: sf
   outputs:
-    # dbt check 用。check の SQL は dbt の中の DuckDB で実行されるので、接続情報の要らない target を置く
-    ci:
-      type: duckdb
-      path: "target/ci.duckdb"
-      threads: 1
-    # Snowflake の dbt Projects で実行する target。接続は実行したセッションのものを使うので、account と user は書かない
     sf:
       type: snowflake
+      # dbt は起動時に account と user があるかを検査する。ローカルの dbt check は Snowflake に接続しないので、ダミーの値を置く
+      # Snowflake の dbt Projects では、実行したセッションの接続を使う
+      account: dummy
+      user: dummy
       database: CM_KASAMA_DBT_CHECK_SAMPLE
       schema: tpch
       warehouse: DEV_CM_KASAMA_SNF_WH
