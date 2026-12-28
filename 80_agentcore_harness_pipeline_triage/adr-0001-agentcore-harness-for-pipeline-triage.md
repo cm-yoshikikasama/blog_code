@@ -98,7 +98,7 @@ Strands Agentsでエージェントのループをコードに書き、AgentCore
 
 ## 判定の確認
 
-9種類の失敗を1回ずつ起こし、先に決めた正解とスクリプトで比べた。2026-12-28の結果は、9種類とも一致した。今の構成で判定が毎回同じになるかは確かめていない。
+9種類の失敗を2回ずつ起こし、先に決めた正解とスクリプトで比べた。2026-12-28の結果は、2回とも9種類すべてで一致した。今の構成で判定が毎回同じになるかは確かめていない。
 
 表の下の3つは、判定ルールにもskillにも書いていない失敗である。原因が分からないときもerrorと答えるルールなので、この3つは原因の文に必要な語があるかも比べた。
 
@@ -114,10 +114,10 @@ Strands Agentsでエージェントのループをコードに書き、AgentCore
 | Athenaのワークグループが無効になっている | error | しない | 一致 |
 | 取り込みが途中で止められた | error | 比べない | 一致 |
 
-- 判定はスクリプトで比べ、調査の過程はAgentCore Evaluationsで採点する。採点したのは、ルールにある6種類の失敗をSonnet 5.6で調べた6回である。結果は、Goal success rate・Tool selection accuracy・Skill instruction followingのどれも1.00だった
+- 判定はスクリプトで比べ、調査の過程はAgentCore Evaluationsで採点する。9種類の失敗をSonnet 5.6で調べた9回を採点した。Goal success rateは1.00だった。Tool selection accuracyは0.98で、Skill instruction followingは0.97だった
 - AgentCore Evaluationsの前提になるCloudWatch Transaction Searchは、トレースの送り先をアカウントとリージョンの単位で変える。確認のときだけオンにした
-- 調査時間は24〜48秒だった
-- 採点した6回の調査の料金は合計で約0.43ドル、1回あたり平均で約0.07ドルだった。CloudWatchのメトリクスの使用量に単価を掛けた額で、モデルとharnessの実行環境を含み、AthenaとAgentCore Evaluationsは含まない
+- 調査時間は24〜71秒だった
+- 9種類の失敗を1回ずつ調べた9回の料金は合計で約0.66ドル、1回あたり平均で約0.07ドルだった。CloudWatchのメトリクスの使用量に単価を掛けた額で、モデルとharnessの実行環境を含み、AthenaとAgentCore Evaluationsは含まない
 - ルールにない3種類の失敗でも、エージェントは原因を答えた。テーブルが消えた理由や実行を止めた人は、調べる権限がないので未確認と答えた
 
 ## 影響と残っている課題
