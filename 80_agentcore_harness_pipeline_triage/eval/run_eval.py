@@ -150,7 +150,7 @@ class Runner:
 
     def _table_missing(self, d):
         self._put_raw(d, rows(d))
-        table = {"DatabaseName": self.outputs["DatabaseName"], "Name": "raw_sales"}
+        table = {"DatabaseName": self.outputs["DatabaseName"], "Name": "sample_sales_csv"}
         definition = self.glue.get_table(**table)["Table"]
         # 消すのはテーブルの定義だけで、S3のCSVは残る
         self.glue.delete_table(**table)
@@ -180,7 +180,7 @@ class Runner:
         return arn
 
     def _keep_updating(self, d, pipeline_arn):
-        sql = f"UPDATE sales SET amount = amount WHERE sales_date = date '{d}'"
+        sql = f"UPDATE sample_sales SET amount = amount WHERE sales_date = date '{d}'"
         while self._status(pipeline_arn) == "RUNNING":
             query = self.athena.start_query_execution(
                 QueryString=sql,

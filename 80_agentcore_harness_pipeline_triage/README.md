@@ -62,7 +62,7 @@ Run the evaluation from this directory after you change the prompt, the skill or
 uv run eval/run_eval.py --profile <your-profile>
 ```
 
-The script takes about 25 minutes, writes test data to the sales table and invokes the model for each case. It also drops the `raw_sales` table and disables the Athena workgroup for a short time, and restores both. Use an environment that is separate from production, and AWS credentials that stay valid for the whole run. If the run stops in the middle, run `resources/sql/create_tables.sql` again and enable the workgroup. Each date can be used only once. Pass an unused `--base-date` to run it again.
+The script takes about 25 minutes, writes test data to the `sample_sales` table and invokes the model for each case. It also drops the `sample_sales_csv` table and disables the Athena workgroup for a short time, and restores both. Use an environment that is separate from production, and AWS credentials that stay valid for the whole run. If the run stops in the middle, run `resources/sql/create_tables.sql` again and enable the workgroup. Each date can be used only once. Pass an unused `--base-date` to run it again.
 
 ## Clean up
 

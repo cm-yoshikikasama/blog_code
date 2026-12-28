@@ -1,4 +1,4 @@
-MERGE INTO sales AS t
+MERGE INTO sample_sales AS t
 USING (
     SELECT
         CAST(sales_date AS DATE) AS sales_date,
@@ -7,7 +7,7 @@ USING (
         CAST(quantity AS INT) AS quantity,
         CAST(amount AS BIGINT) AS amount,
         customer_id
-    FROM raw_sales
+    FROM sample_sales_csv
     WHERE dt = '{}'
 ) AS s
     ON

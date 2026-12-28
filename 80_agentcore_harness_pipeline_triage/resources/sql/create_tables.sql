@@ -13,7 +13,7 @@ COMMENT 'Database for the AgentCore harness pipeline triage sample';
 -- ========================================
 -- 列はすべてSTRINGで読み、型はMERGE INTOの中で変換する
 -- NOWはUTCなので、日本時間の当日の日付も読めるように上限を1日延ばす
-CREATE EXTERNAL TABLE IF NOT EXISTS cm_kasama_harness_triage.raw_sales (
+CREATE EXTERNAL TABLE IF NOT EXISTS cm_kasama_harness_triage.sample_sales_csv (
     sales_date STRING,
     store_code STRING,
     product_code STRING,
@@ -37,7 +37,7 @@ TBLPROPERTIES (
 -- ========================================
 -- 3. 取り込み先のIcebergテーブル
 -- ========================================
-CREATE TABLE IF NOT EXISTS cm_kasama_harness_triage.sales (
+CREATE TABLE IF NOT EXISTS cm_kasama_harness_triage.sample_sales (
     sales_date DATE,
     store_code STRING,
     product_code STRING,
@@ -56,6 +56,6 @@ TBLPROPERTIES (
 -- 4. 片付け（cdk destroyの前にだけ実行する）
 -- ========================================
 -- 先にスタックを削除すると、ファイルのないテーブルがGlueに残り、作り直したあとの取り込みが失敗する
--- DROP TABLE cm_kasama_harness_triage.sales;
--- DROP TABLE cm_kasama_harness_triage.raw_sales;
+-- DROP TABLE cm_kasama_harness_triage.sample_sales;
+-- DROP TABLE cm_kasama_harness_triage.sample_sales_csv;
 -- DROP DATABASE cm_kasama_harness_triage;

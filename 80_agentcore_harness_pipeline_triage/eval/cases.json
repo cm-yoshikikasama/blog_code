@@ -60,7 +60,7 @@
       "severity": "error",
       "next_run_recovers": false,
       "error": "TABLE_NOT_FOUND",
-      "cause": "raw_sales"
+      "cause": "sample_sales_csv"
     }
   },
   {
