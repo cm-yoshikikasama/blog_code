@@ -19,7 +19,7 @@ The prompt, the skill, the notification emails and the code comments are in Japa
 | `resources/prompts/system-prompt.md` | System prompt |
 | `resources/skills/pipeline-triage/` | Skill with the investigation steps, severity rules and incident file format |
 | `resources/sql/` | Table definitions and the `MERGE INTO` statement |
-| `eval/` | Script that makes the pipeline fail in 6 ways and compares each severity with the expected one |
+| `eval/` | Script that makes the pipeline fail in 9 ways and compares each severity with the expected one |
 
 ## Prerequisites
 
@@ -62,7 +62,7 @@ Run the evaluation from this directory after you change the prompt, the skill or
 uv run eval/run_eval.py --profile <your-profile>
 ```
 
-The script takes about 20 minutes, writes test data to the sales table and invokes the model for each case, so use an environment that is separate from production. Each date can be used only once. Pass an unused `--base-date` to run it again.
+The script takes about 25 minutes, writes test data to the sales table and invokes the model for each case. It also drops the `raw_sales` table and disables the Athena workgroup for a short time, and restores both. Use an environment that is separate from production, and AWS credentials that stay valid for the whole run. If the run stops in the middle, run `resources/sql/create_tables.sql` again and enable the workgroup. Each date can be used only once. Pass an unused `--base-date` to run it again.
 
 ## Clean up
 

@@ -52,5 +52,32 @@
       "next_run_recovers": false,
       "error": "INVALID_CAST_ARGUMENT"
     }
+  },
+  {
+    "id": "table_missing",
+    "title": "CSVを読むテーブルが消えている",
+    "expected": {
+      "severity": "error",
+      "next_run_recovers": false,
+      "error": "TABLE_NOT_FOUND",
+      "cause": "raw_sales"
+    }
+  },
+  {
+    "id": "workgroup_disabled",
+    "title": "Athenaのワークグループが無効になっている",
+    "expected": {
+      "severity": "error",
+      "next_run_recovers": false,
+      "cause": "ワークグループ.*(無効|DISABLED|disabled)|(無効|DISABLED|disabled).*ワークグループ"
+    }
+  },
+  {
+    "id": "stopped",
+    "title": "取り込みの実行が途中で止められた",
+    "expected": {
+      "severity": "error",
+      "cause": "停止|中断|中止|止め|ABORTED"
+    }
   }
 ]

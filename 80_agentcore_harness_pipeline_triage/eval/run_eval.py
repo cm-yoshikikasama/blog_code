@@ -76,6 +76,7 @@ class Runner:
         self.s3 = session.client("s3")
         self.sfn = session.client("stepfunctions")
         self.athena = session.client("athena")
+        self.glue = session.client("glue")
         stack = session.client("cloudformation").describe_stacks(StackName=STACK_NAME)["Stacks"][0]
         self.outputs = {o["OutputKey"]: o["OutputValue"] for o in stack["Outputs"]}
 
@@ -144,6 +145,39 @@ class Runner:
             if self._status(arn) == "FAILED":
                 return arn
         raise RuntimeError(f"no commit conflict on {d}")
+
+    # ここから3つは、判定ルールにもskillにも書いていない失敗
+
+    def _table_missing(self, d):
+        self._put_raw(d, rows(d))
+        table = {"DatabaseName": self.outputs["DatabaseName"], "Name": "raw_sales"}
+        definition = self.glue.get_table(**table)["Table"]
+        # 消すのはテーブルの定義だけで、S3のCSVは残る
+        self.glue.delete_table(**table)
+        try:
+            return self._fail(d)
+        finally:
+            keys = ("Name", "Description", "Owner", "Retention", "StorageDescriptor", "PartitionKeys", "TableType", "Parameters")
+            table_input = {k: definition[k] for k in keys if k in definition}
+            self.glue.create_table(DatabaseName=table["DatabaseName"], TableInput=table_input)
+
+    def _workgroup_disabled(self, d):
+        self._put_raw(d, rows(d))
+        name = self.outputs["WorkGroupName"]
+        self.athena.update_work_group(WorkGroup=name, State="DISABLED")
+        try:
+            return self._fail(d)
+        finally:
+            self.athena.update_work_group(WorkGroup=name, State="ENABLED")
+
+    def _stopped(self, d):
+        self._put_raw(d, rows(d))
+        arn = self._start_pipeline(d)
+        # MERGE INTOを始めてから止める
+        while not any(e["type"] == "TaskSubmitted" for e in self.sfn.get_execution_history(executionArn=arn)["events"]):
+            time.sleep(0.5)
+        self.sfn.stop_execution(executionArn=arn)
+        return arn
 
     def _keep_updating(self, d, pipeline_arn):
         sql = f"UPDATE sales SET amount = amount WHERE sales_date = date '{d}'"
@@ -218,9 +252,14 @@ class Runner:
         actual = {
             "severity": verdict.get("severity"),
             "next_run_recovers": verdict.get("next_run_recovers"),
-            "incident_written": self._incident_has(expected["error"], target_date),
+            "incident_written": self._incident_has(expected.get("error"), target_date),
         }
-        match = actual["incident_written"] and all(actual[k] == expected[k] for k in ("severity", "next_run_recovers"))
+        # 正解に書いた項目だけを比べる
+        match = actual["incident_written"] and all(actual[k] == expected[k] for k in ("severity", "next_run_recovers") if k in expected)
+        # ルールにない失敗は重大度だけでは原因が分かったかを見分けられないので、原因の文に必要な語があるかも調べる
+        if "cause" in expected:
+            actual["cause_found"] = bool(re.search(expected["cause"], verdict.get("cause") or ""))
+            match = match and actual["cause_found"]
         reply = output.get("reply") or json.dumps(output, ensure_ascii=False)
         # 結果は公開するので、アカウントIDを伏せる。\bは日本語の文字の隣で一致しないので使わない
         reply = re.sub(r"(?<!\d)\d{12}(?!\d)", "<account-id>", reply)
@@ -231,12 +270,12 @@ class Runner:
         }
 
     def _incident_has(self, error, target_date):
-        try:
-            key = f"{self.outputs['IncidentPrefix']}/{error}.md"
-            body = self.s3.get_object(Bucket=self.outputs["IncidentBucketName"], Key=key)["Body"].read().decode()
-        except self.s3.exceptions.NoSuchKey:
-            return False
-        return str(target_date) in body
+        # errorがないときは、ファイル名を問わずに今回の記録を探す
+        return any(
+            str(target_date) in body.decode()
+            for key, body in self.read_incidents().items()
+            if error is None or Path(key).stem == error
+        )
 
 
 def rows(d):
