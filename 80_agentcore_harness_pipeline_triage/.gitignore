@@ -1,0 +1,12 @@
+node_modules/
+cdk.out/
+*.js
+*.d.ts
+__pycache__/
+
+# 記事の原稿と画像、設計の記録、評価の結果は公開しない
+blog.md
+adr-*.md
+generated-diagrams/
+screenshots/
+eval/results/

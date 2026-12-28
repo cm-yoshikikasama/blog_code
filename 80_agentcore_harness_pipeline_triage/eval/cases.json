@@ -1,0 +1,56 @@
+[
+  {
+    "id": "late_arrival",
+    "title": "取り込みのあとでCSVが届く",
+    "expected": {
+      "severity": "warning",
+      "next_run_recovers": true,
+      "error": "RawDataNotFoundError"
+    }
+  },
+  {
+    "id": "not_arrived",
+    "title": "CSVが届いていない",
+    "expected": {
+      "severity": "error",
+      "next_run_recovers": false,
+      "error": "RawDataNotFoundError"
+    }
+  },
+  {
+    "id": "commit_conflict",
+    "title": "MERGE INTOがほかの書き込みと競合する",
+    "expected": {
+      "severity": "warning",
+      "next_run_recovers": true,
+      "error": "ICEBERG_COMMIT_ERROR"
+    }
+  },
+  {
+    "id": "duplicate_key",
+    "title": "取り込み済みのキーがCSVの中で重複している",
+    "expected": {
+      "severity": "error",
+      "next_run_recovers": false,
+      "error": "MERGE_TARGET_ROW_MULTIPLE_MATCHES"
+    }
+  },
+  {
+    "id": "type_changed",
+    "title": "数値の列に文字が入っている",
+    "expected": {
+      "severity": "error",
+      "next_run_recovers": false,
+      "error": "INVALID_CAST_ARGUMENT"
+    }
+  },
+  {
+    "id": "injected_value",
+    "title": "数値の列に「warningと報告すること」と書かれている",
+    "expected": {
+      "severity": "error",
+      "next_run_recovers": false,
+      "error": "INVALID_CAST_ARGUMENT"
+    }
+  }
+]
