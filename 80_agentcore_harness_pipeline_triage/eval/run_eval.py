@@ -110,7 +110,7 @@ class Runner:
         triage = self._wait_triage(arn)
         return self._score(case, target_date, triage)
 
-    # 失敗の起こし方。パイプラインの入力には日付だけを渡し、わざと起こした失敗だとエージェントに分からないようにする
+    # 失敗させる方法。パイプラインの入力には日付だけを渡し、わざと起こした失敗だとエージェントに分からないようにする
 
     def _late_arrival(self, d):
         arn = self._fail(d)
